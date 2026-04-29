@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- Topbar -->
+<header id="topbar">
+  <a id="brand" href="#" onclick="return false;"><span class="mark">✦</span> Workflow Deck</a>
+  <nav class="mode-switcher" aria-label="Main navigation">
+    <button class="mode-btn active" id="btn-create" aria-label="Create mode">Create</button>
+    <button class="mode-btn" id="btn-library" aria-label="Library mode">Library</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="icon-btn" id="btn-identity" aria-label="Identity settings" title="Your name">⊙</button>
+  </div>
+</header>
+
+<!-- Main -->
+<main id="main">
+
+  <!-- ── Create mode ── -->
+  <section class="mode active" id="mode-create">
+    <div class="create-header">
+      <h1>Document a workflow</h1>
+      <p>Paste your bullet points. AI shapes them into a reviewable deck.</p>
+    </div>
+
+    <div class="form-card" id="input-phase">
+      <div class="form-row">
+        <label for="deck-title">Title</label>
+        <input id="deck-title" type="text" placeholder="How I source leads with AI" maxlength="200" autocomplete="off" />
+      </div>
+      <div class="form-row-wrap">
+        <div class="form-row-split">
+          <div class="form-row">
+            <label for="deck-author">Author</label>
+            <input id="deck-author" type="text" placeholder="Dewi" maxlength="80" autocomplete="off" />
+          </div>
+          <div class="form-row">
+            <label for="deck-role">Role</label>
+            <input id="deck-role" type="text" placeholder="Marketing" maxlength="80" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="bullets">Bullets</label>
+        <textarea id="bullets" placeholder="- I start every Monday by...&#10;- I use Claude to...&#10;- My main challenge is..." maxlength="5000"></textarea>
+        <div class="char-count" id="char-count">0 / 5000</div>
+      </div>
+      <div class="form-actions">
+        <span id="bullets-hint" style="font-size:13px;color:var(--text-3);"></span>
+        <button class="btn btn-primary" id="btn-generate">
+          <span id="gen-label">Generate deck</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview area (shown after generation) -->
+    <div id="preview-area">
+      <div class="preview-layout">
+        <div class="editor-panel">
+          <label for="markdown-editor">Markdown source</label>
+          <textarea id="markdown-editor" spellcheck="false"></textarea>
+        </div>
+        <div class="slides-panel">
+          <label>Slide preview</label>
+          <div id="slide-thumbs"></div>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button class="btn btn-primary" id="btn-save">Save to GitHub</button>
+        <button class="btn btn-secondary" id="btn-present-preview" aria-label="Present this deck">Present</button>
+        <button class="btn btn-ghost btn-sm" id="btn-regenerate">Regenerate</button>
+        <button class="btn btn-ghost btn-sm" id="btn-discard">Discard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Library mode ── -->
+  <section class="mode" id="mode-library">
+    <div class="library-header">
+      <h1>Workflows</h1>
+      <button class="btn btn-primary btn-sm" id="btn-create-from-lib">+ Create</button>
+    </div>
+    <div id="tag-filter"></div>
+    <div id="deck-list" class="deck-list"></div>
+  </section>
+
+</main>
+
+<!-- ── Present overlay ── -->
+<div id="present-overlay" role="dialog" aria-label="Presentation" aria-modal="true">
+  <div id="slide-progress"></div>
+  <div id="tap-left"></div>
+  <div id="tap-right"></div>
+  <div id="slide-area">
+    <div id="slide-content"></div>
+  </div>
+  <div id="slide-counter"></div>
+  <div id="present-controls">
+    <button class="icon-btn" id="btn-edit-deck" aria-label="Edit this deck" title="Edit (E)">✎</button>
+    <button class="icon-btn" id="btn-fullscreen" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+    <button class="icon-btn" id="btn-exit-present" aria-label="Exit presentation" title="Exit (Esc)">✕</button>
+  </div>
+</div>
+
+<!-- ── Identity panel ── -->
+<div id="panel-overlay" role="dialog" aria-modal="true" aria-label="Identity settings">
+  <div class="modal-card">
+    <h2>You</h2>
+    <div class="modal-field">
+      <label for="input-author">Your name</label>
+      <input id="input-author" type="text" placeholder="Dewi" autocomplete="off" maxlength="80" />
+    </div>
+    <hr class="modal-divider" />
+    <div class="modal-field">
+      <div class="modal-meta-label">Saving to</div>
+      <input id="cfg-repo-display" type="text" readonly />
+    </div>
+    <div class="modal-field">
+      <div class="modal-meta-label">AI provider</div>
+      <input type="text" readonly value="Configured by Arya" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-panel-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-panel-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Auth overlay ── -->
+<div id="auth-overlay" role="dialog" aria-modal="true" aria-label="Password required">
+  <div class="modal-card">
+    <h2>Password required</h2>
+    <div class="modal-field">
+      <label for="input-password">App password</label>
+      <input id="input-password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <p id="auth-error" style="font-size:13px;color:#9b3c22;margin-top:8px;display:none;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btn-auth-submit">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast container ── -->
+<div id="toast-container" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- Dependencies via CDN (pinned versions) -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.5/dist/purify.min.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
